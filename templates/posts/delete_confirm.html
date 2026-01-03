@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}게시글 삭제{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> 게시글 삭제 확인</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">정말로 이 게시글을 삭제하시겠습니까?</p>
+                <div class="alert alert-warning">
+                    <strong>제목:</strong> {{ object.title }}
+                </div>
+                <p class="text-danger"><strong>이 작업은 되돌릴 수 없습니다.</strong></p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'posts:detail' object.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> 취소
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> 삭제하기
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
