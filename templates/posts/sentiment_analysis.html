@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}감성분석{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-emoji-smile"></i> 감성분석</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="sentence" class="form-label">
+                            <strong>분석할 문장을 입력하세요</strong>
+                        </label>
+                        <textarea 
+                            class="form-control" 
+                            id="sentence" 
+                            name="sentence" 
+                            rows="4" 
+                            placeholder="예: 오늘 날씨가 정말 좋아요!"
+                            required>{{ sentence }}</textarea>
+                        <div class="form-text">한국어 문장을 입력하면 감성분석 결과를 확인할 수 있습니다.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-search"></i> 분석하기
+                        </button>
+                    </div>
+                </form>
+
+                {% if error_message %}
+                <div class="alert alert-danger mt-4" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> {{ error_message }}
+                </div>
+                {% endif %}
+
+                {% if result %}
+                <div class="mt-4">
+                    <h5 class="mb-3"><i class="bi bi-graph-up"></i> 분석 결과</h5>
+                    
+                    <div class="mb-3">
+                        <strong>입력 문장:</strong>
+                        <p class="text-muted">{{ sentence }}</p>
+                    </div>
+
+                    <div class="row g-3">
+                        {% for item in result %}
+                        <div class="col-md-4">
+                            <div class="card h-100 {% if forloop.first %}border-primary{% endif %}">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        {% if item.template == 'positive' %}
+                                            <i class="bi bi-emoji-smile text-success"></i> 긍정
+                                        {% elif item.template == 'negative' %}
+                                            <i class="bi bi-emoji-frown text-danger"></i> 부정
+                                        {% else %}
+                                            <i class="bi bi-emoji-neutral text-secondary"></i> 중립
+                                        {% endif %}
+                                    </h6>
+                                    <div class="progress mb-2" style="height: 25px;">
+                                        <div 
+                                            class="progress-bar 
+                                                {% if item.template == 'positive' %}bg-success
+                                                {% elif item.template == 'negative' %}bg-danger
+                                                {% else %}bg-secondary{% endif %}"
+                                            role="progressbar" 
+                                            style="width: {{ item.prob_percent }}%"
+                                            aria-valuenow="{{ item.prob_percent }}" 
+                                            aria-valuemin="0" 
+                                            aria-valuemax="100">
+                                            {{ item.prob_percent }}%
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">
+                                        확률: {{ item.prob|floatformat:4 }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <strong>결과 요약:</strong>
+                        <p class="mb-0">
+                            가장 높은 감성은 
+                            <strong>
+                                {% if result.0.template == 'positive' %}
+                                    <span class="text-success">긍정</span>
+                                {% elif result.0.template == 'negative' %}
+                                    <span class="text-danger">부정</span>
+                                {% else %}
+                                    <span class="text-secondary">중립</span>
+                                {% endif %}
+                            </strong>
+                            ({{ result.0.prob_percent }}%)입니다.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

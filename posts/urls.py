@@ -9,5 +9,6 @@ urlpatterns = [
     path('<int:pk>/', views.PostDetailView.as_view(), name='detail'),
     path('<int:pk>/edit/', views.PostUpdateView.as_view(), name='update'),
     path('<int:pk>/delete/', views.PostDeleteView.as_view(), name='delete'),
+    path('sentiment/', views.sentiment_analysis_view, name='sentiment'),
 ]
 
